@@ -133,7 +133,7 @@
 
   // ---- 画面 ----
   function err(t) { const e = $("vErr"); e.textContent = t || ""; e.hidden = !t; if (t) e.scrollIntoView({ behavior: "smooth", block: "center" }); }
-  function remainText() { const n = v.ctx.remaining(); $("vRemain").textContent = `書き出しのこり ${n}回`; return n; }
+  function remainText() { const n = v.ctx.remaining(); const b = document.createElement("b"); b.textContent = n; $("vRemain").replaceChildren("書き出しのこり ", b, "回"); return n; }
   function showLimit() {
     $("vLimit").hidden = false; $("vPick").hidden = true; $("vEdit").hidden = true; $("vGo").hidden = true;
   }
@@ -271,7 +271,7 @@
   // ---- 書き出し ----
   function progress(p) {
     const pct = Math.floor(clamp(p, 0, 1) * 100);
-    $("vBar").style.width = pct + "%"; $("vPct").textContent = `書き出し中 ${pct}%`;
+    $("vBar").style.width = pct + "%"; const pb = document.createElement("b"); pb.textContent = pct + "%"; $("vPct").replaceChildren("書き出し中 ", pb);
   }
   async function exportWC(webm) {
     const MB = await loadMB();
