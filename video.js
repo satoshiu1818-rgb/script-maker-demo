@@ -162,12 +162,18 @@
     $("vLimit").hidden = false; $("vPick").hidden = true; $("vEdit").hidden = true; $("vGo").hidden = true;
   }
 
+  // 台本の上の行を2つだけ見せる(長い時は省略)
+  function scriptHead() { const l = splitScript(v.body); $("vScript").textContent = l.length ? l.slice(0, 2).join(" / ") + " …" : ""; }
+  // body が空なら「動画編集だけ先に始める」: 字幕にする文を手で入れる(台本の貼り付けも可)
   async function open(body) {
     if (!CAN_EDIT) return;
-    v.body = body;
+    const manual = !body;
+    $("vTextWrap").hidden = !manual;
+    v.body = manual ? $("vText").value : body;
+    $("vCapsLabel").textContent = manual ? "字幕(上の文から自動で入れました)" : "字幕(台本から自動で入れました)";
     $("video").hidden = false; err("");
-    $("vScript").textContent = splitScript(body).slice(0, 2).join(" / ") + " …";
-    if (v.file) { v.caps = distribute(splitScript(body), v.cut[0], v.cut[1]); v.edited = false; renderCaps(); drawPreview(true); }
+    scriptHead();
+    if (v.file) { v.caps = distribute(splitScript(v.body), v.cut[0], v.cut[1]); v.edited = false; renderCaps(); drawPreview(true); }
     $("video").scrollIntoView({ behavior: "smooth", block: "start" });
     const left = remainText();
     if (left <= 0) return showLimit();
@@ -473,6 +479,10 @@
     $("vCancel").addEventListener("click", () => { if (v.conv) v.conv.cancel(); });
     $("vRedo").addEventListener("click", () => { v.edited = false; v.caps = distribute(splitScript(v.body), v.cut[0], v.cut[1]); renderCaps(); drawPreview(true); });
     $("vClose").addEventListener("click", () => { $("vPrev").pause(); $("video").hidden = true; });
+    $("vText").addEventListener("input", () => {
+      v.body = $("vText").value; scriptHead();
+      if (v.file && !v.edited) { v.caps = distribute(splitScript(v.body), v.cut[0], v.cut[1]); renderCaps(); drawPreview(true); }
+    });
     const pv = $("vPrev");
     pv.addEventListener("play", () => { if (pv.currentTime < v.cut[0] || pv.currentTime >= v.cut[1] - 0.05) pv.currentTime = v.cut[0]; if (stopAt === null) stopAt = v.cut[1]; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
     pv.addEventListener("seeked", () => drawPreview(true));

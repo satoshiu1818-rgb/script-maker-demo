@@ -298,6 +298,22 @@
     });
   }
 
+  // ヒーローの2つの入口。台本作成は手順1へ、動画編集はパソコンなら編集画面を開く(台本なしで字幕を手入力)。
+  // スマホ・タブレットは同じ位置・同じ大きさのカードに「パソコンからご利用ください」を出す
+  function entries() {
+    $("entryScript").addEventListener("click", () => {
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("s1").scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    });
+    const ev = $("entryVideo");
+    if (window.VIDEO.canEdit) { ev.addEventListener("click", () => window.VIDEO.open("")); return; }
+    const d = document.createElement("div"); d.id = "entryVideo"; d.className = "entry-card off";
+    const art = document.createElement("span"); art.className = "en-art"; art.appendChild(document.querySelector("#pcOnly .ill").cloneNode(true));
+    const t = document.createElement("span"); t.className = "en-t"; t.textContent = "動画編集";
+    const n = document.createElement("span"); n.className = "en-s"; n.append("パソコンから", document.createElement("wbr"), "ご利用ください");
+    d.append(art, t, n); ev.replaceWith(d);
+  }
+
   async function init() {
     if (!token && !DEMO) return showClosed();
     let j;
@@ -318,6 +334,7 @@
     if ([1, 3, 5].includes(pr.count) && pr.count <= st.remaining.scripts) st.count = pr.count;
     else st.count = 1;
     $("theme").value = pr.theme || ""; $("target").value = pr.target || "";
+    entries();
     $("app").hidden = false;
     if (DEMO) {
       $("demoTag").hidden = false; $("demoReset").hidden = false;
