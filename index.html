@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>インスタ台本AI</title>
+<link rel="icon" href="img/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="closed" class="closed" hidden>
+  <div class="closed-card">
+    <h1 id="closedTitle">このリンクは終了しました</h1>
+    <p id="closedMsg">ご参加ありがとうございました。</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">インスタ台本AI<span id="demoTag" class="demo-tag" hidden>デモ版</span></div>
+    <div id="remain" class="remain" aria-live="polite"></div>
+  </header>
+
+  <div class="intro">
+    <h1>台本をつくる</h1>
+    <p>ジャンルと型を選んで、2つ書くだけ。1本30秒〜1分ほどでできあがります。</p>
+  </div>
+
+  <div id="limit" class="limit" hidden role="alert">
+    <h2>上限に達しました</h2>
+    <p id="limitMsg">ご利用ありがとうございました。</p>
+    <button id="demoReset" class="demo-reset" type="button" hidden>デモをはじめからやり直す</button>
+  </div>
+
+  <main>
+    <section id="s1" class="step" aria-labelledby="h1">
+      <h2 id="h1"><span class="num">1</span>ジャンルを選ぶ</h2>
+      <div id="genres" class="chips two" role="radiogroup" aria-label="ジャンル"></div>
+    </section>
+
+    <section id="s2" class="step" aria-labelledby="h2">
+      <h2 id="h2"><span class="num">2</span>台本の型を選ぶ</h2>
+      <p id="typeHint" class="hint">先にジャンルを選んでください</p>
+      <div id="types" class="chips list" role="radiogroup" aria-label="台本の型"></div>
+      <button id="moreTypes" class="more-types" type="button" hidden></button>
+      <div id="posWrap" class="group" hidden>
+        <p class="label">話し方</p>
+        <div id="pos" class="seg" role="radiogroup" aria-label="話し方"></div>
+      </div>
+    </section>
+
+    <section id="s3" class="step" aria-labelledby="h3">
+      <h2 id="h3"><span class="num">3</span>2つ書く</h2>
+      <label class="field">
+        <span>何について発信しますか(テーマ・商品)</span>
+        <input id="theme" type="text" maxlength="60" autocomplete="off" enterkeyhint="next">
+        <em id="eTheme" class="err" hidden>ここを入力してください</em>
+      </label>
+      <label class="field">
+        <span>誰に届けたいですか</span>
+        <input id="target" type="text" maxlength="80" autocomplete="off" enterkeyhint="done">
+        <em id="eTarget" class="err" hidden>ここを入力してください</em>
+      </label>
+      <details class="more">
+        <summary>もっと良くする(任意)<span aria-hidden="true">＋</span></summary>
+        <label class="field">
+          <span>あなたの経験や実績(本当のことだけ)</span>
+          <textarea id="extra" rows="3" maxlength="300" placeholder="例: 子育てしながら在宅で1年、毎日発信を続けています"></textarea>
+        </label>
+      </details>
+      <div class="group">
+        <p class="label">何本つくりますか</p>
+        <div id="counts" class="seg" role="radiogroup" aria-label="本数"></div>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite" hidden>
+      <h2>できあがり</h2>
+      <p class="hint">コピーして、撮影メモに貼ってください。</p>
+      <div id="cards"></div>
+    </section>
+    <div id="msg" class="notice" hidden role="alert"></div>
+  </main>
+
+  <div class="bar" id="bar">
+    <div id="need" class="need"></div>
+    <div id="progress" class="progress" hidden><i></i></div>
+    <div class="bar-row">
+      <button id="go" class="btn primary" type="button">台本をつくる</button>
+      <button id="copyAll" class="btn primary" type="button" hidden>全部コピー</button>
+      <button id="again" class="btn" type="button" hidden>もう一度つくる</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
