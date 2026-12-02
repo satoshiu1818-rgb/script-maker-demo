@@ -117,3 +117,50 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--pink); ou
 /* デモ版の表示 */
 .demo-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--off); color: var(--off-ink); font-size: 12px; font-weight: 600; vertical-align: 2px; }
 .demo-reset { margin-top: 14px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: 600 14px/1.4 var(--font); cursor: pointer; }
+
+/* 動画に字幕を入れる */
+.vhead, .vcaps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vhead h2 { margin-bottom: 8px; }
+.vcaps-head .label { margin: 0; }
+.vmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.vmeta #vRemain { padding: 4px 12px; border-radius: 999px; background: var(--choice); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.vscript { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; }
+.vpick { text-align: center; }
+.vfile { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; overflow: hidden; }
+.vfile input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.vnote { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.vlimit { padding: 20px 16px; border-radius: 10px; background: var(--off); text-align: center; }
+.vlimit strong { display: block; font-size: 20px; font-weight: 900; }
+.vlimit p { margin-top: 6px; color: var(--ink2); font-size: 15px; }
+.vstage { position: relative; width: min(100%, calc(62vh * var(--ar, .5625))); margin: 16px auto 0; border-radius: 10px; background: var(--ink); overflow: hidden; aspect-ratio: var(--ar, .5625); }
+.vstage video, .vstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vstage canvas { pointer-events: none; }
+.vstage video::-webkit-media-controls-panel { margin-bottom: 0; }
+.vtime { margin: 6px 0 0; font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.vrows { display: grid; gap: 8px; }
+.vt { display: flex; align-items: center; gap: 6px; }
+.vt > span { flex: none; width: 34px; font-size: 14px; font-weight: 600; }
+.vt input[type=number] { width: 72px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: 600 16px/1.4 var(--font); font-variant-numeric: tabular-nums; text-align: center; }
+.vs { flex: none; min-width: 48px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--choice); color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
+.vs.now, .vs.play { margin-left: auto; padding: 0 12px; border: 1px solid var(--line); background: var(--white); }
+.vs:active, .vs.now:active { transform: translateY(1px); filter: brightness(.94); }
+.vcaps { margin: 12px 0 0; padding: 0; list-style: none; }
+.vcaps li { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.vcaps li.now .vn { background: var(--pink); color: var(--white); }
+.vcap-head { display: flex; align-items: center; gap: 8px; }
+.vn { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--choice); font-size: 13px; font-weight: 900; }
+.vcaps input.vtext { min-height: 44px; padding: 8px 10px; font-size: 16px; }
+.vneed:empty { display: none; }
+.vneed { margin: 16px 0 0; }
+.vgo, .vdl { width: 100%; margin-top: 20px; }
+.vdl { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.vresult .cp.full { margin-top: 10px; }
+.vwork { margin-top: 20px; }
+.vpct { font-size: 15px; font-weight: 600; }
+.vprog { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--choice); overflow: hidden; }
+.vprog i { display: block; width: 0; height: 100%; background: var(--pink); transition: width .2s; }
+.vwork .cp.full { margin-top: 12px; }
+.vresult { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.vresult video { display: block; width: 100%; max-height: 56vh; border-radius: 10px; background: var(--ink); }
+#vEdit.busy { opacity: .5; pointer-events: none; }
+.card .cp.vmake { margin-top: 8px; }

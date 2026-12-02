@@ -4,6 +4,7 @@
   "use strict";
   const LIMIT = 5;
   const USED = "app:v1:demo-used";
+  const VLIMIT = 2, VUSED = "app:v1:demo-videos"; // 動画の書き出し回数(この端末の中だけで数える)
 
   const POS = [{ id: "authority", label: "教える先生型" }, { id: "peer", label: "等身大の仲間型" }];
   const ALL = ["talk", "talk_emphasis", "personal", "tempo", "afreco", "afreco_screen", "afreco_zukai", "zukai", "text",
@@ -105,7 +106,8 @@
   };
 
   const used = () => { const n = parseInt(localStorage.getItem(USED) || "0", 10); return Number.isFinite(n) && n > 0 ? Math.min(n, LIMIT) : 0; };
-  const remaining = () => ({ scripts: LIMIT - used() });
+  const vused = () => { const n = parseInt(localStorage.getItem(VUSED) || "0", 10); return Number.isFinite(n) && n > 0 ? Math.min(n, VLIMIT) : 0; };
+  const remaining = () => ({ scripts: LIMIT - used(), videos: VLIMIT - vused() });
   const label = (id) => catalog.types.find((t) => t.id === id).label;
   const fill = (s, v) => s.replace(/\{([TWI])\}/g, (_, k) => v[k]);
   const clip = (s, n) => (s.length > n ? s.slice(0, n) : s);
@@ -135,8 +137,13 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   window.DEMO = {
     LIMIT, catalog,
-    reset() { localStorage.removeItem(USED); },
+    reset() { localStorage.removeItem(USED); localStorage.removeItem(VUSED); },
     async session() { return { ok: true, catalog, remaining: remaining() }; },
     async generate(body) { await wait(1200); return generate(body); },
+    async video() {
+      if (vused() >= VLIMIT) return { ok: false, code: "limit_videos", remaining: remaining() };
+      localStorage.setItem(VUSED, String(vused() + 1));
+      return { ok: true, remaining: remaining() };
+    },
   };
 })();

@@ -7,10 +7,11 @@
   // デモ版: サーバを呼ばず demo.js のモックで動く(トークン不要)
   const DEMO = !!(window.APP_CONFIG && window.APP_CONFIG.DEMO_MODE && window.DEMO);
   const TYPES_SHOWN = 6;
-  const st = { allTypes: false, catalog: null, remaining: { scripts: 0 }, genre: null, type: null, position: null, count: 1, busy: false, scripts: [], sitekey: null };
+  const st = { allTypes: false, catalog: null, remaining: { scripts: 0, videos: 0 }, genre: null, type: null, position: null, count: 1, busy: false, scripts: [], sitekey: null };
 
   const MSG = {
     limit_scripts: "台本の上限に達しました。ご利用ありがとうございました。",
+    limit_videos: "動画編集の上限に達しました。",
     budget_daily: "今日はたくさん使われたため、いったん受付を止めています。明日またお試しください。",
     budget_total: "受付を終了しました。ご利用ありがとうございました。",
     busy: "いま作っています。終わるまでお待ちください。",
@@ -165,7 +166,8 @@
       head.append(lab, b1);
       const pre = document.createElement("pre"); pre.textContent = s.body;
       const b2 = document.createElement("button"); b2.type = "button"; b2.className = "cp full"; b2.textContent = st.scripts.length > 1 ? `${i + 1}本目をコピー` : "コピー"; b2.addEventListener("click", () => copy(s.body, b2));
-      card.append(head, pre, b2); box.appendChild(card);
+      const b3 = document.createElement("button"); b3.type = "button"; b3.className = "cp full vmake"; b3.textContent = "この台本で動画をつくる"; b3.addEventListener("click", () => window.VIDEO.open(s.body));
+      card.append(head, pre, b2, b3); box.appendChild(card);
     });
     const has = st.scripts.length > 0;
     $("results").hidden = !has;
@@ -237,13 +239,25 @@
       $("demoTag").hidden = false; $("demoReset").hidden = false;
       $("demoReset").addEventListener("click", () => { window.DEMO.reset(); location.reload(); });
     }
+    // 動画の書き出し回数: デモは端末内(localStorage)、本番はサーバの動画枠で数える
+    window.VIDEO.init({
+      remaining: () => st.remaining.videos || 0,
+      consume: async () => {
+        const j = DEMO ? await window.DEMO.video()
+          : await fetch(API + "/api/video", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token }) }).then((r) => r.json()).catch(() => null);
+        if (!j) return { ok: false, code: "net" };
+        if (j.remaining) st.remaining = j.remaining;
+        if (!j.ok && j.code === "closed") showClosed(j.reason);
+        return j;
+      },
+    });
     render();
     if (st.remaining.scripts <= 0) showLimit(MSG.limit_scripts);
     ["theme", "target"].forEach((i) => $(i).addEventListener("input", () => { updateBar(); savePrefs(); }));
     $("go").addEventListener("click", generate);
     $("moreTypes").addEventListener("click", () => { st.allTypes = true; render(); const c = $("types").children[TYPES_SHOWN]; if (c) c.focus({ preventScroll: true }); });
     $("copyAll").addEventListener("click", () => copy(st.scripts.map((s) => s.body).join("\n\n\n"), $("copyAll")));
-    $("again").addEventListener("click", () => { st.scripts = []; $("results").hidden = true; $("copyAll").hidden = true; $("again").hidden = true; $("go").hidden = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("again").addEventListener("click", () => { st.scripts = []; $("video").hidden = true; $("results").hidden = true; $("copyAll").hidden = true; $("again").hidden = true; $("go").hidden = false; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   }
   init();
 })();
