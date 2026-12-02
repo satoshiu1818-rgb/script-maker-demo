@@ -91,6 +91,11 @@
       <h2>できあがり</h2>
       <div class="res-count"><b><i id="resN">0</i><small>本</small></b><p class="hint">コピーして、撮影メモに貼ってください。</p></div>
       <div id="cards"></div>
+      <div id="pcOnly" class="pconly" hidden>
+        <p class="pconly-t">動画編集はパソコンからご利用ください</p>
+        <p class="vnote">台本はそのままコピーして使えます。</p>
+        <button id="copyUrl" class="cp full" type="button">このページのURLをコピー</button>
+      </div>
     </section>
     <section id="video" class="results video" aria-labelledby="vh" hidden>
       <div class="vhead">
@@ -142,7 +147,6 @@
         <p id="vOutInfo" class="vnote"></p>
         <a id="vDl" class="btn primary yel vdl" href="#">動画を保存する</a>
         <button id="vShare" class="cp full" type="button" hidden>共有して保存</button>
-        <p id="vSaveHint" class="vnote" hidden></p>
       </div>
     </section>
     <div id="msg" class="notice" hidden role="alert"></div>

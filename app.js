@@ -240,10 +240,16 @@
       head.append(num, lab);
       const pre = document.createElement("pre"); pre.textContent = s.body;
       const b2 = document.createElement("button"); b2.type = "button"; b2.className = "cp full"; b2.textContent = st.scripts.length > 1 ? `${i + 1}本目をコピー` : "コピー"; b2.addEventListener("click", () => copy(s.body, b2));
-      const b3 = document.createElement("button"); b3.type = "button"; b3.className = "link vmake"; b3.textContent = "この台本で動画をつくる"; b3.addEventListener("click", () => window.VIDEO.open(s.body));
-      card.append(head, pre, b2, b3); box.appendChild(card);
+      card.append(head, pre, b2);
+      // 動画編集はパソコンだけ。スマホ・タブレットは下の案内を出す
+      if (window.VIDEO.canEdit) {
+        const b3 = document.createElement("button"); b3.type = "button"; b3.className = "link vmake"; b3.textContent = "この台本で動画をつくる"; b3.addEventListener("click", () => window.VIDEO.open(s.body));
+        card.append(b3);
+      }
+      box.appendChild(card);
     });
     const has = st.scripts.length > 0;
+    $("pcOnly").hidden = !has || window.VIDEO.canEdit;
     st.editing = false;
     $("results").hidden = !has; $("resN").textContent = st.scripts.length;
     $("app").classList.toggle("done", has); $("app").classList.remove("editing");
@@ -336,6 +342,7 @@
     $("moreTypes").addEventListener("click", () => { st.allTypes = true; render(); const c = $("types").querySelectorAll(".chip")[TYPES_SHOWN]; if (c) c.focus({ preventScroll: true }); });
     $("edit").addEventListener("click", () => { st.editing = true; $("app").classList.add("editing"); $("summary").hidden = true; updateBar(); $("s1").scrollIntoView({ behavior: "auto", block: "start" }); });
     $("copyAll").addEventListener("click", () => copy(st.scripts.map((s) => s.body).join("\n\n\n"), $("copyAll")));
+    $("copyUrl").addEventListener("click", () => copy(location.href, $("copyUrl")));
     $("again").addEventListener("click", () => { st.scripts = []; st.editing = false; $("video").hidden = true; $("results").hidden = true; $("summary").hidden = true; $("app").classList.remove("done", "editing"); render(); window.scrollTo({ top: 0, behavior: "auto" }); });
   }
   init();

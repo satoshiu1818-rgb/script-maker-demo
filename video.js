@@ -4,22 +4,46 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   // 上限は実測で決めた値。書き出した動画は書き終わるまでメモリに置くため、長さに比例してメモリが増える
-  // (WebKit で 1秒あたり約5.5MB、Chrome で約3.4MB。300秒で WebKit +1.5GB)。iPhone はタブのメモリが少ないので短めにする
-  // 元の動画は少しずつ読むので、大きさ(4K 136MB・10分 425MB で確認)はメモリにほぼ効かない
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // (Chrome で 1秒あたり約3.4MB、Safari で約5.5MB)。元の動画は少しずつ読むので、大きさ(4K 136MB・10分 425MB で確認)はメモリにほぼ効かない
   const MAX_BYTES = 1024 * 1024 * 1024; // 選べる動画の大きさ
   const MAX_SRC_SEC = 10 * 60; // 選べる動画の長さ
-  const MAX_OUT_SEC = IOS ? 90 : 180; // 書き出せる長さ(カット後)
+  const MAX_OUT_SEC = 180; // 書き出せる長さ(カット後)
   const OUT_LONG = 1920, OUT_SHORT = 1080, BITRATE = 6e6;
   const CAP_MAX = 28; // 字幕1枚の最大文字数
   const MB_URL = "vendor/mediabunny/mediabunny.min.mjs";
 
+  // 動画編集はパソコンだけで出す。スマホ・タブレットは台本のコピーまで
+  // UA だけに頼らず組み合わせて判定する(e は deviceEnv() の形。テストからも呼べるよう純粋な関数にしている)
+  function isPcEditor(e) {
+    const ua = String(e.ua || ""), tp = e.maxTouchPoints || 0;
+    if (/iPhone|iPod|iPad/.test(ua)) return false;
+    if (/Macintosh/.test(ua) && tp > 1) return false; // iPadOS は Mac を名乗る(Mac にタッチ画面は無い)
+    if (/Android/.test(ua)) return false; // タブレットも含む
+    if (/Mobile|Tablet|Silk|Kindle|PlayBook|BB10|webOS|Opera Mini|IEMobile/i.test(ua)) return false;
+    if (e.uaMobile === true) return false; // Client Hints の Sec-CH-UA-Mobile
+    // 指が主で、マウス等が無く、画面が小さい端末(PC版サイトを名乗る Android タブレット等)。Windows のタッチ端末は除く
+    if (e.coarse && !e.fine && e.width > 0 && e.width <= 1024 && !/Windows/.test(ua)) return false;
+    return true;
+  }
+  function deviceEnv() {
+    const mq = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+    const sc = window.screen || {};
+    const sides = [sc.width, sc.height].filter((x) => x > 0);
+    return {
+      ua: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints || 0,
+      uaMobile: navigator.userAgentData ? navigator.userAgentData.mobile : undefined,
+      coarse: mq("(pointer: coarse)"), fine: mq("(any-pointer: fine)"),
+      width: sides.length ? Math.min(...sides) : window.innerWidth || 0, // 画面の短い辺(縦横の向きで変わらない)
+    };
+  }
+  const CAN_EDIT = typeof navigator === "object" && navigator ? isPcEditor(deviceEnv()) : false;
+
   const MSG = {
-    unsupported: "このブラウザでは動画の書き出しができません。iPhoneはiOS 16.4以降のSafari、AndroidはChromeの最新版でお試しください。",
+    unsupported: "このブラウザでは動画の書き出しができません。Chrome・Edge・Safariの最新版でお試しください。",
     too_big: `動画が大きすぎます。${Math.round(MAX_BYTES / 1024 / 1024 / 1024)}GBまでの動画を選んでください。`,
     too_long: `動画が長すぎます。${MAX_SRC_SEC / 60}分までの動画を選んでください。`,
     not_video: "動画のファイルを選んでください。",
-    codec: "この動画の形式は、このブラウザでは読み込めません。iPhoneの場合は「設定」→「カメラ」→「フォーマット」で「互換性優先」にして撮った動画なら読み込めます。",
+    codec: "この動画の形式は、このブラウザでは読み込めません。iPhoneで撮った動画は、iPhoneの「設定」→「カメラ」→「フォーマット」で「互換性優先」にして撮ると読み込めます。",
     hidden: "画面が切り替わったため、書き出しを止めました。回数は減っていません。画面を開いたまま、もう一度おしてください。",
     failed: "うまく書き出せませんでした。回数は減っていません。動画を短くカットするか、ほかの動画でお試しください。",
     memory: "端末のメモリが足りず、書き出せませんでした。回数は減っていません。動画を短くカットしてお試しください。",
@@ -139,6 +163,7 @@
   }
 
   async function open(body) {
+    if (!CAN_EDIT) return;
     v.body = body;
     $("video").hidden = false; err("");
     $("vScript").textContent = splitScript(body).slice(0, 2).join(" / ") + " …";
@@ -314,7 +339,7 @@
 
   // WebCodecs が無い端末: 見えないところで再生しながら canvas に描いて録画する(実時間かかる)
   let mrPrep = null;
-  function startMR() { // ボタンを押した流れの中で一度再生して止める(iPhone の自動再生制限のため)
+  function startMR() { // ボタンを押した流れの中で一度再生して止める(Safari の自動再生制限のため)
     const el = document.createElement("video");
     el.playsInline = true; el.preload = "auto"; el.src = v.url;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -437,8 +462,6 @@
     const sh = $("vShare");
     sh.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
     sh.onclick = () => navigator.share({ files: [file] }).catch(() => {});
-    $("vSaveHint").textContent = IOS ? "保存すると「ファイル」アプリに入ります。写真に入れるときは「共有して保存」から「ビデオを保存」を選んでください。" : "";
-    $("vSaveHint").hidden = !IOS;
     box.scrollIntoView({ behavior: "smooth", block: "start" });
     if (v.ctx.remaining() <= 0) { $("vGo").hidden = true; $("vNeed").textContent = "書き出しの上限に達しました"; }
   }
@@ -457,5 +480,5 @@
     window.addEventListener("resize", () => { if (v.file) { fitStage(); drawPreview(true); } });
   }
 
-  window.VIDEO = { init, open, splitScript, distribute, LIMITS: { MAX_BYTES, MAX_SRC_SEC, MAX_OUT_SEC } };
+  window.VIDEO = { init, open, splitScript, distribute, isPcEditor, deviceEnv, canEdit: CAN_EDIT, LIMITS: { MAX_BYTES, MAX_SRC_SEC, MAX_OUT_SEC } };
 })();

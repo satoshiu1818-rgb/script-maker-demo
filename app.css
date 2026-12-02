@@ -146,6 +146,10 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
 .card-tag { min-width: 0; padding: 2px 12px; border-radius: 999px; background: var(--pink-face); color: var(--pink-deep); font-size: 13px; font-weight: 700; line-height: 20px; }
 .card pre { margin: 16px 0 20px; color: var(--ink); white-space: pre-wrap; word-break: break-word; font: 500 16px/1.8 var(--font); font-feature-settings: "palt" 1; }
 .card .vmake { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
+.pconly { margin-top: 20px; padding: 20px; border-radius: 20px; background: #fff; box-shadow: var(--paper); }
+.pconly-t { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.6; }
+.pconly .vnote { margin-top: 4px; }
+.pconly .cp { margin-top: 16px; }
 .cp.done, .btn.done { border-color: var(--ok); background: var(--ok); color: #fff; box-shadow: none; }
 .btn.done::after { display: none; }
 
